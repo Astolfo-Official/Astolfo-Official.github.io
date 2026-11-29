@@ -2,10 +2,10 @@ citations_by_year:
   '2023': 3
   '2024': 11
   '2025': 15
-  '2026': 28
+  '2026': 29
 h_index: 4
 metadata:
-  last_updated: '2026-11-28'
+  last_updated: '2026-11-29'
   source: serpapi
 papers:
   8WzTBusAAAAJ:IjCSPb-OGe4C:
@@ -33,7 +33,7 @@ papers:
     title: 'FermiLink: An Agent Harness for Multidomain Scientific Simulations'
     year: '2026'
   8WzTBusAAAAJ:u5HHmVD_uO8C:
-    citations: 23
+    citations: 24
     title: Evaluating the transition state stabilization/destabilization effects of the electric fields from scaffold residues by a QM/MM approach
     year: '2023'
   8WzTBusAAAAJ:ufrVoPGSRksC:

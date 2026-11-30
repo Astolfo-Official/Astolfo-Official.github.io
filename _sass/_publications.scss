@@ -61,7 +61,7 @@
 
     > li {
       margin-bottom: 0;
-      padding: 0.35rem clamp(0.9rem, 2vw, 1.05rem);
+      padding: 0.55rem clamp(0.9rem, 2vw, 1.05rem);
       border: 1px solid color-mix(in srgb, var(--global-theme-color) 22%, var(--global-divider-color));
       border-left: 3px solid color-mix(in srgb, var(--global-theme-color) 72%, transparent);
       border-radius: 8px;
@@ -80,7 +80,7 @@
       }
 
       @media (max-width: 767.98px) {
-        padding: 0.4rem 1rem;
+        padding: 0.6rem 1rem;
       }
 
       .row {

@@ -446,6 +446,7 @@ _styles: |
     </section>
 
     <aside class="publication-insights" aria-labelledby="publication-insights-title">
+      <div id="publication-snapshot">
       <header class="publication-insights__header">
         <p class="publication-insights__kicker">Google Scholar</p>
         <h2 id="publication-insights-title">Publication snapshot</h2>
@@ -516,10 +517,38 @@ _styles: |
         <ol id="publication-citation-chart" class="publication-year-chart" data-metric="citations"></ol>
       </section>
 
+      </div>
+
+      <section id="publication-citation-detail" class="publication-citation-detail" aria-labelledby="publication-detail-title" hidden>
+        <header class="publication-insights__header">
+          <div class="publication-detail-heading">
+            <p class="publication-insights__kicker">Google Scholar</p>
+            <button class="publication-citation-close" type="button" aria-label="Close citation details" title="Close">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false">
+                <path d="m6 6 12 12M6 18 18 6" />
+              </svg>
+            </button>
+          </div>
+          <h2 id="publication-detail-title">Citations by year</h2>
+          <p id="publication-detail-paper" class="publication-detail-paper"></p>
+        </header>
+        <div class="publication-insights__section">
+          <div class="publication-detail-total"><span id="publication-detail-total"></span><span>citations</span></div>
+          <p id="publication-detail-updated" class="publication-insights__updated"></p>
+          <ol id="publication-detail-chart" class="publication-year-chart" aria-label="Annual citation counts"></ol>
+          <p id="publication-detail-empty" class="publication-detail-empty" role="status" hidden></p>
+          <a id="publication-detail-scholar" class="publication-detail-scholar" target="_blank" rel="noopener noreferrer">View on Google Scholar</a>
+        </div>
+      </section>
     </aside>
 
   </div>
 </div>
+
+<div class="publication-citation-backdrop" hidden aria-hidden="true"></div>
+<script id="publication-citation-data" type="application/json">{{ site.data.citations.papers | jsonify | replace: '</', '<\/' }}</script>
+<link rel="stylesheet" href="{{ '/assets/css/publication-citations.css' | relative_url }}">
+<script src="{{ '/assets/js/publication-citations.js' | relative_url }}" defer></script>
 
 <script>
   document.addEventListener("DOMContentLoaded", function () {
@@ -561,7 +590,7 @@ _styles: |
     };
 
     const setFocusedChartYear = (focusedYear) => {
-      const yearBars = Array.from(document.querySelectorAll(".publication-year-bar"));
+      const yearBars = Array.from(document.querySelectorAll("#publication-citation-chart .publication-year-bar"));
       const hasMatchingYear = yearBars.some((bar) => bar.dataset.year === focusedYear);
       if (!hasMatchingYear) return;
 
@@ -572,32 +601,9 @@ _styles: |
     };
 
     const clearFocusedChartYear = () => {
-      document.querySelectorAll(".publication-year-bar").forEach((bar) => {
+      document.querySelectorAll("#publication-citation-chart .publication-year-bar").forEach((bar) => {
         bar.classList.remove("is-year-muted", "is-year-active");
       });
-    };
-
-    const setFocusedPublicationYear = (focusedYear) => {
-      entries.forEach((entry) => {
-        const entryYear = entry.querySelector(".publication-entry-column")?.dataset.publicationYear || "";
-        entry.classList.toggle("is-year-muted", entryYear !== focusedYear);
-      });
-
-      document.querySelectorAll(".publications-page h2.bibliography").forEach((heading) => {
-        const groupEntries = heading.nextElementSibling?.querySelectorAll(".publication-entry-column") || [];
-        const hasMatchingYear = Array.from(groupEntries).some((entry) => entry.dataset.publicationYear === focusedYear);
-        heading.classList.toggle("is-year-muted", !hasMatchingYear);
-      });
-
-      setFocusedChartYear(focusedYear);
-    };
-
-    const clearFocusedPublicationYear = () => {
-      entries.forEach((entry) => entry.classList.remove("is-year-muted"));
-      document.querySelectorAll(".publications-page h2.bibliography").forEach((heading) => {
-        heading.classList.remove("is-year-muted");
-      });
-      clearFocusedChartYear();
     };
 
     const createYearBar = (yearSummary, maximumValue) => {
@@ -627,10 +633,10 @@ _styles: |
       yearLabel.textContent = yearSummary.year;
 
       button.append(valueLabel, track, yearLabel);
-      button.addEventListener("pointerenter", () => setFocusedPublicationYear(yearSummary.year));
-      button.addEventListener("pointerleave", clearFocusedPublicationYear);
-      button.addEventListener("focus", () => setFocusedPublicationYear(yearSummary.year));
-      button.addEventListener("blur", clearFocusedPublicationYear);
+      button.addEventListener("pointerenter", () => setFocusedChartYear(yearSummary.year));
+      button.addEventListener("pointerleave", clearFocusedChartYear);
+      button.addEventListener("focus", () => setFocusedChartYear(yearSummary.year));
+      button.addEventListener("blur", clearFocusedChartYear);
       item.append(button);
       return item;
     };
@@ -647,20 +653,6 @@ _styles: |
       citationChart?.style.setProperty("--publication-year-count", citationSummaries.length);
 
       citationChart?.replaceChildren(...citationSummaries.map((summary) => createYearBar(summary, maximumCitations)));
-    };
-
-    const bindPublicationYearInteractions = () => {
-      entries.forEach((entry) => {
-        const publicationYear = entry.querySelector(".publication-entry-column")?.dataset.publicationYear || "";
-        if (!publicationYear) return;
-
-        entry.addEventListener("pointerenter", () => setFocusedChartYear(publicationYear));
-        entry.addEventListener("pointerleave", clearFocusedChartYear);
-        entry.addEventListener("focusin", () => setFocusedChartYear(publicationYear));
-        entry.addEventListener("focusout", (event) => {
-          if (!entry.contains(event.relatedTarget)) clearFocusedChartYear();
-        });
-      });
     };
 
     const assignPublicationNumbers = () => {
@@ -740,7 +732,6 @@ _styles: |
 
     assignPublicationNumbers();
     buildCitationChart();
-    bindPublicationYearInteractions();
     applySidebarFilters();
   });
 </script>

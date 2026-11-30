@@ -62,7 +62,7 @@ Here we will give you some tips on how to customize the website. One important t
     - [How it works](#how-it-works)
     - [Configuration](#configuration-1)
     - [Disable related posts for a specific post](#disable-related-posts-for-a-specific-post)
-    - [Additional configuration in _config.yml](#additional-configuration-in-_configyml)
+    - [Additional configuration in \_config.yml](#additional-configuration-in-_configyml)
   - [Managing publication display](#managing-publication-display)
   - [Adding a Google Calendar](#adding-a-google-calendar)
     - [Basic usage](#basic-usage)
@@ -1377,7 +1377,19 @@ Direct automated requests to Google Scholar may be rate-limited, especially from
 2. Add the key to the repository as an Actions secret named `SERPAPI_API_KEY`.
 3. Run the `Update Google Scholar Citations` workflow manually once to verify the setup.
 
-The script uses SerpApi when the secret is available. If the secret is missing or SerpApi is temporarily unavailable, it falls back to a direct Google Scholar request. The API key is read only from the secret and is never stored in the repository.
+The script uses SerpApi when the secret is available. If the secret is missing or the author search fails, it falls back to a direct Google Scholar request for the overall metrics. Paper histories require SerpApi. The API key is read only from the secret and is never stored in the repository.
+
+The Publications page includes an icon on each paper to preview its annual citation history. Hover briefly to preview, click to keep it open, and use Escape or the close icon to return to the snapshot. Small screens use a bottom sheet. All chart data is embedded in the static page; visitors never call SerpApi.
+
+The updater checks the free [SerpApi Account API](https://serpapi.com/account-api) before making paid requests. It stops when the account has used 240 searches in its billing cycle or has only 10 credits left. This conservatively includes other uses of the same account. If quota cannot be verified, cached data is kept. Each request attempt, including pagination and retries, reserves one credit locally for that run.
+
+Author metrics update daily, including each paper's citation total. On Monday (UTC), the updater compares each paper's latest total with `history_total` from its last successful annual-history fetch. Only papers with a different total or missing history enter the weekly detail batch. Increases and decreases both count, even when they cancel out in the overall author total. The comparison uses the history snapshot, so changes remain detectable while waiting for Monday. A missed Monday is checked on the next successful run.
+
+On the first day of each calendar month (UTC), all paper histories are queued for a full refresh, even when their totals are unchanged. This catches corrections to the yearly distribution that a total-count comparison cannot detect. If the first day's run is missed, the next successful run starts the batch. The initial run also establishes a complete baseline. Monthly and weekly requests are combined so a paper is fetched only once when both schedules select it.
+
+Paper details are processed sequentially in the same run, with no daily request cap. A full refresh of eight papers normally completes in one run, subject to the account budget and workflow timeout. Pending papers remain queued across reruns and quota exhaustion, while successful papers are removed from both queues. Each failed request is tried up to three times within the account budget; a paper still failing afterward is deferred until the next UTC day, including across same-day reruns. A deferred weekly request is removed if its latest total returns to the cached history total before it runs; a monthly request is retained until a successful fetch, regardless of the total. Attempts and successful histories are saved as they happen, including after workflow timeouts. The daily attempt count is retained for diagnostics only. For a 30-day month with eight papers and no citation changes, expect about 30 author queries plus eight monthly detail queries, excluding initialization, retries, and author-list pagination. Weekly changes can add requests; overlapping batches are deduplicated. Missing history is shown as unavailable, never as zero.
+
+Store each paper's Scholar article ID directly in `_bibliography/papers.bib`, for example `google_scholar_id = {u5HHmVD_uO8C}`. The template combines it with `scholar_userid` from `_data/socials.yml` to look up `_data/citations.yml`; title matching remains a fallback. No separate ID mapping file is needed. The `enable_publication_badges.google_scholar` setting controls only the optional badge and is disabled here; the IDs still support the citation charts without adding badges or empty badge spacing. Each paper stores `citations_by_year`, `history_total`, and `history_updated` alongside its daily citation total. A detail panel displays the total and date from that history snapshot so they remain consistent. The author's overall count is stored in `total_citations`; `metadata.weekly_details` and `metadata.monthly_details` retain their respective scheduling checkpoints and pending paper IDs. Request limits are constants near the top of `bin/update_scholar_citations.py`.
 
 ### Optional PAT for custom workflows
 

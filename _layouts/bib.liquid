@@ -66,19 +66,15 @@
     {% endif %}
   {% endif %}
   {% assign publication_citation_count = 0 %}
-  {% assign publication_title_key = entry.title
-    | strip_html
-    | downcase
-    | remove: ' '
-    | remove: '-'
-    | remove: '–'
-    | remove: '—'
-    | remove: ':'
-    | remove: '{'
-    | remove: '}'
-  %}
-  {% for paper in site.data.citations.papers %}
-    {% assign citation_title_key = paper[1].title
+  {% assign publication_scholar_id = '' %}
+  {% if entry.google_scholar_id %}
+    {% assign publication_scholar_id = site.data.socials.scholar_userid | append: ':' | append: entry.google_scholar_id %}
+  {% endif %}
+  {% assign publication_citation_record = site.data.citations.papers[publication_scholar_id] %}
+  {% if publication_citation_record %}
+    {% assign publication_citation_count = publication_citation_record.citations %}
+  {% else %}
+    {% assign publication_title_key = entry.title
       | strip_html
       | downcase
       | remove: ' '
@@ -89,11 +85,25 @@
       | remove: '{'
       | remove: '}'
     %}
-    {% if publication_title_key == citation_title_key %}
-      {% assign publication_citation_count = paper[1].citations %}
-      {% break %}
-    {% endif %}
-  {% endfor %}
+    {% for paper in site.data.citations.papers %}
+      {% assign citation_title_key = paper[1].title
+        | strip_html
+        | downcase
+        | remove: ' '
+        | remove: '-'
+        | remove: '–'
+        | remove: '—'
+        | remove: ':'
+        | remove: '{'
+        | remove: '}'
+      %}
+      {% if publication_title_key == citation_title_key %}
+        {% assign publication_citation_count = paper[1].citations %}
+        {% assign publication_scholar_id = paper[0] %}
+        {% break %}
+      {% endif %}
+    {% endfor %}
+  {% endif %}
   {% assign publication_entry_column_class = '' %}
   {% if site.enable_publication_thumbnails %}
     {% assign publication_entry_column_class = 'col-sm-9' %}
@@ -105,6 +115,7 @@
     class="{{ publication_entry_column_class }} publication-entry-column"
     data-authorship="{{ publication_authorship }}"
     data-citations="{{ publication_citation_count }}"
+    data-scholar-id="{{ publication_scholar_id | escape }}"
     data-publication-year="{{ entry.year }}"
     data-research-area="{{ publication_research_area | downcase | escape }}"
   >
@@ -138,6 +149,37 @@
           {{ entry.title }}
         {% endif %}
       </div>
+      {% if page.url == '/publications/' %}
+        <button
+          class="publication-citation-trigger"
+          type="button"
+          aria-label="View citations by year for {{ entry.title | strip_html | escape }}"
+          aria-controls="publication-citation-detail"
+          aria-expanded="false"
+          title="Citations by year"
+          hidden
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="26"
+            height="26"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M3.5 3.5v17h17" />
+            <g fill="currentColor" stroke="none">
+              <rect x="6.5" y="11" width="3.2" height="6" rx="0.8" />
+              <rect x="11.5" y="5" width="3.2" height="12" rx="0.8" />
+              <rect x="16.5" y="8" width="3.2" height="9" rx="0.8" />
+            </g>
+            <path class="publication-citation-highlight" d="M7.2 15.8v-4h1.2M12.2 15.8v-10h1.2M17.2 15.8v-7h1.2" />
+          </svg>
+        </button>
+      {% endif %}
     </div>
     {% if entry.keywords %}
       <span class="publication-search-metadata" aria-hidden="true">
@@ -448,7 +490,7 @@
       {% endif %}
 
       {% assign entry_has_google_scholar_badge = false %}
-      {% if entry.google_scholar_id %}
+      {% if site.enable_publication_badges.google_scholar and entry.google_scholar_id %}
         {% assign entry_has_google_scholar_badge = true %}
       {% endif %}
 
@@ -500,7 +542,7 @@
               role="button"
             >
               {% assign citation_count = 0 %}
-              {% assign scholar_id_key = site.scholar_userid | append: ':' | append: entry.google_scholar_id %}
+              {% assign scholar_id_key = publication_scholar_id %}
               {% assign publication_key = entry.google_scholar_id %}
 
               {% if site.data.citations.papers[scholar_id_key] %}

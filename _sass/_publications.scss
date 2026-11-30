@@ -61,7 +61,7 @@
 
     > li {
       margin-bottom: 0;
-      padding: clamp(0.9rem, 2vw, 1.05rem);
+      padding: 0.35rem clamp(0.9rem, 2vw, 1.05rem);
       border: 1px solid color-mix(in srgb, var(--global-theme-color) 22%, var(--global-divider-color));
       border-left: 3px solid color-mix(in srgb, var(--global-theme-color) 72%, transparent);
       border-radius: 8px;
@@ -80,7 +80,7 @@
       }
 
       @media (max-width: 767.98px) {
-        padding: 1rem;
+        padding: 0.4rem 1rem;
       }
 
       .row {
@@ -98,7 +98,6 @@
           // Stack the preview above the text instead of squeezing it to a tiny icon.
           flex-basis: 100%;
           max-width: 100%;
-          margin-bottom: 0.85rem;
         }
       }
 
@@ -107,7 +106,11 @@
       }
 
       .abbr {
-        margin-bottom: 0.5rem;
+        margin-bottom: 0;
+
+        @media (max-width: 575.98px) {
+          margin-bottom: 0.65rem;
+        }
 
         abbr {
           display: inline-block;
@@ -171,7 +174,7 @@
       }
 
       .title {
-        margin-bottom: 0.35rem;
+        margin: 0;
         font-size: 1.02rem;
         font-weight: bolder;
         line-height: 1.35;
@@ -189,6 +192,7 @@
 
       .publication-title-line {
         display: block;
+        margin: 0 0 0.12rem;
       }
 
       .publication-number {
@@ -216,9 +220,10 @@
       }
 
       .author {
+        margin: 0;
         color: var(--global-text-color-light);
         font-size: 0.88rem;
-        line-height: 1.45;
+        line-height: 1.4;
 
         a {
           border-bottom: 1px dashed var(--global-theme-color);
@@ -255,6 +260,7 @@
       }
 
       .periodical {
+        margin: 0;
         color: var(--global-text-color-light);
         font-size: 0.88rem;
         line-height: 1.4;
@@ -265,7 +271,11 @@
         flex-wrap: wrap;
         gap: 0.5rem;
         margin-top: 0.55rem;
-        margin-bottom: 0.75rem;
+        margin-bottom: 0;
+
+        &:has(+ .links > a) {
+          margin-bottom: 0.5rem;
+        }
 
         .resource-link {
           color: var(--global-text-color);

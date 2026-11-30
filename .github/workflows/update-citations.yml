@@ -58,6 +58,9 @@ jobs:
           start_time=$(date)
           status=1
 
+          # Keep quota/caching regressions from reaching paid requests.
+          python -m unittest discover -s tests -p 'test_update_scholar_citations.py' || exit 1
+
           for attempt in $(seq 1 $max_attempts); do
             echo "🚀 Running citation update attempt $attempt of $max_attempts..."
             timeout 240 python -u bin/update_scholar_citations.py
@@ -83,6 +86,7 @@ jobs:
           exit $status
 
       - name: Save new citations.yml hash
+        if: always()
         id: after
         run: |
           echo "🔍 Checking updated citations.yml hash..."
@@ -96,6 +100,7 @@ jobs:
           fi
 
       - name: Report citations.yml change in summary
+        if: always()
         run: |
           echo "📋 Comparing citation file hashes..."
           if [ "${{ steps.before.outputs.sha_before }}" != "${{ steps.after.outputs.sha_after }}" ]; then
@@ -107,12 +112,15 @@ jobs:
           fi
 
       - name: Configure Git
+        if: always()
         run: |
           git config --local user.email "actions@github.com"
           git config --local user.name "GitHub Actions"
           echo "🔧 Git configured."
 
       - name: Commit and push if changed
+        # Preserve completed histories and reserved attempts even after a timeout.
+        if: ${{ always() && steps.run_citation_update.outcome != 'skipped' }}
         run: |
           git add _data/citations.yml
           git diff --staged --quiet || (

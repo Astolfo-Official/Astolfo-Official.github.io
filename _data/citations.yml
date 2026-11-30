@@ -5,38 +5,91 @@ citations_by_year:
   '2026': 29
 h_index: 4
 metadata:
-  last_updated: '2026-11-29'
+  detail_requests:
+    count: 8
+    date: '2026-11-30'
+  last_updated: '2026-11-30'
+  monthly_details:
+    month: 2026-11
+    pending:
+    - 8WzTBusAAAAJ:LkGwnXOMwfcC
   source: serpapi
+  weekly_details:
+    pending:
+    - 8WzTBusAAAAJ:LkGwnXOMwfcC
+    week_start: '2026-11-30'
 papers:
   8WzTBusAAAAJ:IjCSPb-OGe4C:
     citations: 17
+    citations_by_year:
+      '2025': 6
+      '2026': 11
+    history_last_attempt: '2026-11-30'
+    history_total: 17
+    history_updated: '2026-11-30'
     title: 'Selective excitation of IR-Inactive modes via vibrational polaritons: Insights from atomistic simulations'
     year: '2025'
   8WzTBusAAAAJ:LkGwnXOMwfcC:
     citations: 0
+    history_last_attempt: '2026-11-30'
     title: Atomistic Emergence of Vibrational Polariton Condensation
     year: '2026'
   8WzTBusAAAAJ:YsMSGLbcyi4C:
     citations: 5
+    citations_by_year:
+      '2026': 5
+    history_last_attempt: '2026-11-30'
+    history_total: 5
+    history_updated: '2026-11-30'
     title: "MaxwellLink: A Unified Framework for Self-Consistent Light\u2013Matter Simulations"
     year: '2026'
   8WzTBusAAAAJ:_FxGoFyzp5QC:
     citations: 2
+    citations_by_year:
+      '2026': 2
+    history_last_attempt: '2026-11-30'
+    history_total: 2
+    history_updated: '2026-11-30'
     title: Nonlinear Freezing of Vibrational Polariton Transport via Mesoscale Simulations
     year: '2026'
   8WzTBusAAAAJ:qjMakFHDy7sC:
     citations: 7
+    citations_by_year:
+      '2025': 2
+      '2026': 5
+    history_last_attempt: '2026-11-30'
+    history_total: 7
+    history_updated: '2026-11-30'
     title: On the entanglement of chromophore and solvent orbitals
     year: '2025'
   8WzTBusAAAAJ:roLk4NBRz8UC:
     citations: 2
+    citations_by_year:
+      '2026': 2
+    history_last_attempt: '2026-11-30'
+    history_total: 2
+    history_updated: '2026-11-30'
     title: 'FermiLink: An Agent Harness for Multidomain Scientific Simulations'
     year: '2026'
   8WzTBusAAAAJ:u5HHmVD_uO8C:
     citations: 24
+    citations_by_year:
+      '2023': 3
+      '2024': 11
+      '2025': 7
+      '2026': 3
+    history_last_attempt: '2026-11-30'
+    history_total: 24
+    history_updated: '2026-11-30'
     title: Evaluating the transition state stabilization/destabilization effects of the electric fields from scaffold residues by a QM/MM approach
     year: '2023'
   8WzTBusAAAAJ:ufrVoPGSRksC:
     citations: 1
+    citations_by_year:
+      '2026': 1
+    history_last_attempt: '2026-11-30'
+    history_total: 1
+    history_updated: '2026-11-30'
     title: "Two-dimensional IR\u2013Raman spectroscopy of vibrational polaritons: Role of dipole surfaces"
     year: '2026'
+total_citations: 58

@@ -519,7 +519,7 @@ _styles: |
 
       </div>
 
-      <section id="publication-citation-detail" class="publication-citation-detail" aria-labelledby="publication-detail-title" hidden>
+      <section id="publication-citation-detail" class="publication-citation-detail" aria-labelledby="publication-detail-title" aria-describedby="publication-detail-paper" hidden>
         <header class="publication-insights__header">
           <div class="publication-detail-heading">
             <p class="publication-insights__kicker">Google Scholar</p>
@@ -530,7 +530,7 @@ _styles: |
             </button>
           </div>
           <h2 id="publication-detail-title">Citations by year</h2>
-          <p id="publication-detail-paper" class="publication-detail-paper"></p>
+          <p id="publication-detail-paper" class="sr-only"></p>
         </header>
         <div class="publication-insights__section">
           <div class="publication-detail-total"><span id="publication-detail-total"></span><span>citations</span></div>

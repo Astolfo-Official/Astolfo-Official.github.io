@@ -108,13 +108,6 @@ html[data-theme="dark"] .publication-citation-highlight {
   margin: 0;
 }
 
-.publication-detail-paper {
-  margin: 0.9rem 0 0;
-  color: var(--global-text-color-light);
-  font-size: 0.9rem;
-  line-height: 1.6;
-}
-
 .publication-detail-total {
   display: flex;
   align-items: baseline;

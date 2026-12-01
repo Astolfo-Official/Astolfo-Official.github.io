@@ -393,17 +393,6 @@ _styles: |
     }
 
   }
-
-  @media (max-width: 480px) {
-    .publication-stats {
-      grid-template-columns: 1fr;
-    }
-
-    .publication-stat,
-    .publication-stat:nth-child(2n) {
-      border-right: 0;
-    }
-  }
 ---
 
 <!-- _pages/publications.md -->

@@ -2,11 +2,7 @@
 layout: page
 title: Computational Polaritonics
 description: >
-  Atomistic and mesoscale cavity molecular dynamics for realistic vibrational
-  polaritons. This project studies how optical cavities reshape molecular
-  vibrations, relaxation, energy transfer, and nonlinear spectroscopic
-  responses, while developing self-consistent light-matter simulation tools
-  such as CavMD and MaxwellLink.
+  Polaritons are hybrid light–matter quasiparticles that emerge under strong coupling, which can significantly modify the physical properties and chemical reactivity of molecular systems. Atomistic simulations provide both microscopic and macroscopic insights into these effects, helping interpret experimental observations and make testable predictions.
 img: assets/img/research_figures/cavmd.png
 img_scale: 1.0
 importance: 1
@@ -23,7 +19,7 @@ scholar:
 
 `CavMD` is an efficient method for simulating collective vibrational strong coupling in large ensembles of realistic molecules, which expands the scope of conventional molecular dynamics.
 
-Built on this framework, the project studies how cavity environments reshape molecular vibrations, e.g. energy transfer and spectroscopic responses in realistic systems. Recent examples include selective excitation of IR-inactive modes via vibrational polaritons {% cite jiSelectiveExcitationIRInactive2025 %}, two-dimensional IR-Raman spectroscopy of vibrational polaritons {% cite jiTwodimensionalIRRaman2026 %}, and self-consistent light-matter simulations enabled by the MaxwellLink framework {% cite jiMaxwellLinkUnifiedFramework2026 %}.
+Built on this framework, the project studies how cavity environments reshape molecular vibrations, e.g. energy transfer and spectroscopic responses in realistic systems. Recent examples include selective excitation of IR-inactive modes via vibrational polaritons {% cite jiSelectiveExcitationIRInactive2025 %} and self-consistent light-matter simulations enabled by the MaxwellLink framework {% cite jiMaxwellLinkUnifiedFramework2026 %}.
 
 Recent mesoscale simulations further examine vibrational polariton transport beyond a simple ballistic-to-diffusive picture. Under strong pumping, polariton transport becomes frozen, exhibiting behavior reminiscent of Bose-Einstein condensation (BEC) induced by in-plane symmetry breaking. {% cite jiNonlinearFreezingVibrational2026 %}.
 

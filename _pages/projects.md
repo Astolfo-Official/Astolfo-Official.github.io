@@ -2,7 +2,7 @@
 layout: page
 title: Research
 permalink: /research/
-description: I develop theoretical and computational tools for light–matter interactions, molecular simulation, electronic structure, and AI-enhanced scientific research.
+description: I develop theoretical and computational tools for light–matter interactions, nonlinear spectroscopy, molecular simulation, electronic structure, and AI-enhanced scientific research.
 nav: true
 nav_order: 1
 _styles: |
@@ -58,16 +58,17 @@ _styles: |
 
   .research-entry__media {
     position: relative;
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     justify-self: center;
     width: min(100%, 13.5rem);
-    height: clamp(8.75rem, 13vw, 9.75rem);
+    aspect-ratio: 4 / 3;
+    padding: 0.35rem;
     overflow: hidden;
     border: 1px solid var(--global-divider-color);
     border-radius: 6px;
-    background:
-      linear-gradient(135deg, var(--research-accent-soft), rgba(182, 74, 107, 0.05)),
-      var(--global-bg-color);
+    background: #fff;
   }
 
   .research-entry__media,
@@ -82,16 +83,23 @@ _styles: |
 
   .research-entry__media figure,
   .research-entry__media picture {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
     height: 100%;
+    min-width: 0;
+    min-height: 0;
     margin: 0;
   }
 
   .research-entry__image {
     display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
     object-position: center;
   }
 
@@ -139,7 +147,6 @@ _styles: |
 
     .research-entry__media {
       width: min(100%, 18rem);
-      height: 12rem;
     }
 
     .research-entry {
@@ -169,7 +176,7 @@ _styles: |
 <section id="{{ project_anchor }}" class="research-entry">
 <div class="research-entry__inner{% unless project.img %} research-entry__inner--text-only{% endunless %}">
 {% if project.img %}
-<a class="research-entry__media" href="{{ project_url }}">
+<div class="research-entry__media">
 {%
                   include figure.liquid
                   loading="eager"
@@ -177,8 +184,10 @@ _styles: |
                   sizes="(min-width: 768px) 40rem, 100vw"
                   alt=project.title
                   class="research-entry__image"
+                  zoomable=true
+                  avoid_scaling=true
                 %}
-</a>
+</div>
 {% endif %}
 <div class="research-entry__copy">
 <h3 class="research-entry__title">

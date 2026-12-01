@@ -2,14 +2,10 @@
 layout: page
 title: AI-enhanced Research
 description: >
-  LLM-based autonomous agents for scientific simulations, workflow
-  orchestration, and research code optimization. This project builds reliable
-  agentic systems such as FermiLink that can plan computational tasks, connect
-  domain tools, refine code iteratively, and organize reproducible multi-step
-  experiments.
+  As AI become increasingly capable, ignoring them risks a rapid academic death. Yet blind reliance on them carries dangers of its own: their hallucinations can be as convincing as their correct answers. Learning to use these agents within clear boundaries, to automate repetitive tasks and conduct preliminary explorations, while rigorously checking their outputs, is becoming a survival skill for the modern scientists.
 img: assets/img/research_figures/fermilink.png
 img_scale: 1.22
-importance: 2
+importance: 3
 category: work
 research_area: ai-agents
 research_filter: AI Agents

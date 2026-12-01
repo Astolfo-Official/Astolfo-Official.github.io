@@ -73,7 +73,7 @@ _styles: |
 
   .publication-filter-list {
     display: flex;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: 0.28rem;
     margin: 0;
     padding: 0;
@@ -400,7 +400,7 @@ _styles: |
 <div class="publications-page">
   <header class="page-hero publication-page-hero">
     <h1>{{ page.title }}</h1>
-    <p>Articles and preprints across polaritonics, electronic-structure theory, and autonomous scientific simulation.</p>
+    <p>Articles and preprints across polaritonics, nonlinear spectroscopy, electronic-structure theory, and autonomous scientific simulation.</p>
   </header>
 
 {% assign publication_records = site.data.cv.cv.sections.Publications %}
@@ -462,7 +462,8 @@ _styles: |
           <ul class="publication-filter-list">
             <li><button class="publication-filter is-active" type="button" data-area="all" aria-pressed="true">All</button></li>
             <li><button class="publication-filter" type="button" data-area="photonics" aria-pressed="false">Polaritonics</button></li>
-            <li><button class="publication-filter" type="button" data-area="electronic structure" aria-pressed="false">Electronic structure</button></li>
+            <li><button class="publication-filter" type="button" data-area="nonlinear-spectroscopy" aria-pressed="false">Nonlinear Spectroscopy</button></li>
+            <li><button class="publication-filter" type="button" data-area="electronic-structure" aria-pressed="false">Electronic structure</button></li>
             <li><button class="publication-filter" type="button" data-area="ai-agents" aria-pressed="false">AI agents</button></li>
           </ul>
         </fieldset>

@@ -92,8 +92,11 @@ cv:
 
     Research Interests:
       - label: Computational Polaritonics
-        details: Cavity molecular dynamics and light-matter simulations
+        details: Atomistic simulations of macroscopic polariton dynamics
         url: /projects/polaritonics/
+      - label: Nonlinear Spectroscopy
+        details: Atomistic simulations of nonlinear spectroscopic responses
+        url: /projects/nonlinear-spectroscopy/
       - label: AI-enhanced Research
         details: Autonomous agents for scientific simulation workflows
         url: /projects/aiagents/

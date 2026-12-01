@@ -2,7 +2,7 @@
 layout: page
 title: AI-enhanced Research
 description: >
-  As AI become increasingly capable, ignoring them risks a rapid academic death. Yet blind reliance on them carries dangers of its own: their hallucinations can be as convincing as their correct answers. Learning to use these agents within clear boundaries, to automate repetitive tasks and conduct preliminary explorations, while rigorously checking their outputs, is becoming a survival skill for the modern scientists.
+  As AI become increasingly capable, ignoring them risks a rapid academic death. Yet blind trust in AI agents is dangerous: they remain prone to hallucinations and can present fabricated claims with unsettling confidence. Learning to use these agents within clear boundaries, to automate repetitive tasks and conduct preliminary explorations, while rigorously checking their outputs, is becoming a survival skill for the modern scientists.
 img: assets/img/research_figures/fermilink.png
 img_scale: 1.22
 importance: 3

@@ -16,9 +16,7 @@ scholar:
   group_order: descending
 ---
 
-I use molecular simulations to study nonlinear spectroscopic responses, with a focus on two-dimensional IR–Raman spectroscopy of vibrational polaritons.
-
-A representative study examines the role of molecular dipole surfaces in the two-dimensional IR–Raman spectra of vibrational polaritons {% cite jiTwodimensionalIRRaman2026 %}. This work connects molecular models and cavity dynamics with simulated nonlinear spectra.
+Nonlinear spectroscopy is a powerful technique for probing interactions between different molecular degrees of freedom. However, its inherent complexity and high computational cost pose significant challenges for theoretical chemists. Developing an atomistic description of nonlinear vibrational spectroscopy in polaritonic systems remains an open challenge. I have taken the first step in this direction by studying the two-dimensional IR–Raman spectra of vibrational polaritons {% cite jiTwodimensionalIRRaman2026 %}.
 
 <div class="row">
   <div class="col-sm-8 mx-auto mt-3 mt-md-0">

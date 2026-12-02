@@ -2,7 +2,7 @@
 layout: page
 title: Research
 permalink: /research/
-description: I develop theoretical and computational tools for light–matter interactions, nonlinear spectroscopy, molecular simulation, electronic structure, and AI-enhanced scientific research.
+description: I am currently developing atomistic tools for studying light–matter interactions and nonlinear spectroscopy. I also have a strong interest in electronic structure theory and AI-enhanced scientific research.
 nav: true
 nav_order: 1
 _styles: |

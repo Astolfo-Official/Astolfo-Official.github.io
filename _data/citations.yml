@@ -6,9 +6,9 @@ citations_by_year:
 h_index: 4
 metadata:
   detail_requests:
-    count: 8
-    date: '2026-12-02'
-  last_updated: '2026-12-02'
+    count: 1
+    date: '2026-12-03'
+  last_updated: '2026-12-03'
   monthly_details:
     month: 2026-12
     pending:
@@ -31,7 +31,7 @@ papers:
     year: '2025'
   8WzTBusAAAAJ:LkGwnXOMwfcC:
     citations: 0
-    history_last_attempt: '2026-12-02'
+    history_last_attempt: '2026-12-03'
     title: Atomistic Emergence of Vibrational Polariton Condensation
     year: '2026'
   8WzTBusAAAAJ:YsMSGLbcyi4C:

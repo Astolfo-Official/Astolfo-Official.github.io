@@ -264,11 +264,16 @@ _styles: |
 
   .publication-year-chart {
     display: grid;
-    grid-template-columns: repeat(var(--publication-year-count, 1), minmax(2.5rem, 1fr));
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - (var(--publication-visible-years, 1) - 1) * 0.45rem) / var(--publication-visible-years, 1));
     gap: 0.45rem;
     margin: 0;
     padding: 0.7rem 0.45rem 0.55rem;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 0.45rem;
+    scrollbar-width: thin;
     border: 1px solid var(--global-divider-color);
     border-radius: 8px;
     background:
@@ -279,6 +284,7 @@ _styles: |
 
   .publication-year-chart > li {
     min-width: 0;
+    scroll-snap-align: start;
   }
 
   .publication-year-bar {
@@ -639,8 +645,6 @@ _styles: |
 
       const citationChart = document.getElementById("publication-citation-chart");
       const maximumCitations = Math.max(...citationSummaries.map((summary) => summary.citations));
-
-      citationChart?.style.setProperty("--publication-year-count", citationSummaries.length);
 
       citationChart?.replaceChildren(...citationSummaries.map((summary) => createYearBar(summary, maximumCitations)));
     };

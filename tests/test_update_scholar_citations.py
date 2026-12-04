@@ -67,6 +67,118 @@ class UpdateScholarCitationsTest(unittest.TestCase):
         self.assertEqual(result["citations_by_year"], {"2026": 9})
         self.assertEqual(result["total_citations"], 9)
 
+    def test_missing_or_invalid_summary_count_cannot_erase_history(self):
+        for cited_by in (
+            None,
+            {},
+            {"value": None},
+            {"value": ""},
+            {"value": "N/A"},
+            {"value": -1},
+            {"value": False},
+            {"value": 0.5},
+        ):
+            with self.subTest(cited_by=cited_by):
+                payload = {"articles": [{"citation_id": "a", "cited_by": cited_by}]}
+                with patch.object(MODULE, "request_serpapi_page", return_value=payload):
+                    with self.assertRaises(MODULE.CitationFetchError):
+                        MODULE.fetch_with_serpapi("test-key", "user")
+
+                existing = self.weekly_cache()
+                fetched = {
+                    "source": "serpapi",
+                    "papers": {"a": {"citations": (cited_by or {}).get("value")}},
+                }
+                with self.assertRaises(MODULE.CitationFetchError):
+                    MODULE.build_citation_data(fetched, existing, "2026-12-03")
+                self.assertEqual(existing, self.weekly_cache())
+
+    def test_zero_summary_clears_pending_histories_without_detail_requests(self):
+        # Cover the existing failed zero-citation paper and a count corrected to zero.
+        for old_paper in ({"citations": 0}, self.weekly_cache()["papers"]["a"]):
+            with self.subTest(old_paper=old_paper):
+                data = self.weekly_cache("2026-11-30")
+                data["papers"] = {
+                    "a": dict(old_paper, history_last_attempt="2026-12-02")
+                }
+                data["metadata"]["last_updated"] = "2026-12-02"
+                data["metadata"]["weekly_details"]["pending"] = ["a"]
+                data["metadata"]["monthly_details"] = {
+                    "month": "2026-12",
+                    "pending": ["a"],
+                }
+
+                def response(request, timeout):
+                    url = urlparse(request.full_url)
+                    if url.path == "/account.json":
+                        payload = {"this_month_usage": 30, "total_searches_left": 220}
+                    else:
+                        params = parse_qs(url.query)
+                        self.assertNotIn(
+                            "view_op", params, "Zero citations must not request details"
+                        )
+                        self.assertEqual(params["author_id"], ["user"])
+                        payload = {
+                            "articles": [
+                                {"citation_id": "a", "cited_by": {"value": "0"}}
+                            ]
+                        }
+                    return io.BytesIO(json.dumps(payload).encode())
+
+                with tempfile.TemporaryDirectory() as directory, patch.object(
+                    MODULE, "OUTPUT_FILE", str(Path(directory) / "citations.yml")
+                ), patch.dict(
+                    MODULE.os.environ, {"SERPAPI_API_KEY": "test-key"}
+                ), patch.object(
+                    MODULE, "load_scholar_user_id", return_value="user"
+                ), patch.object(
+                    MODULE, "urlopen", side_effect=response
+                ) as network, patch.object(
+                    MODULE, "datetime", wraps=MODULE.datetime
+                ) as clock:
+                    MODULE.write_citation_data(data)
+                    for today, calls in (
+                        ("2026-12-03", 2),  # Free quota check + one author summary.
+                        ("2026-12-03", 3),  # Same-day rerun only checks quota.
+                        ("2026-12-04", 5),
+                        ("2026-12-07", 7),  # Weekly check.
+                        ("2027-01-01", 9),  # Monthly check.
+                    ):
+                        clock.now.return_value = clock.fromisoformat(today).replace(
+                            tzinfo=MODULE.timezone.utc
+                        )
+                        MODULE.get_scholar_citations()
+                        self.assertEqual(network.call_count, calls, today)
+                        saved = MODULE.load_existing_data()
+                        paper = saved["papers"]["a"]
+                        self.assertEqual(paper["citations_by_year"], {})
+                        self.assertEqual(paper["history_total"], 0)
+                        self.assertEqual(paper["history_updated"], today)
+                        self.assertEqual(paper["history_last_attempt"], "2026-12-02")
+                        self.assertEqual(
+                            saved["metadata"]["weekly_details"]["pending"], []
+                        )
+                        self.assertEqual(
+                            saved["metadata"]["monthly_details"]["pending"], []
+                        )
+                        self.assertEqual(
+                            saved["metadata"]["detail_requests"]["count"], 0
+                        )
+
+    def test_first_citation_after_zero_summary_waits_for_weekly_refresh(self):
+        fetched = {
+            "source": "serpapi",
+            "papers": {"a": {"citations": 0}, "b": {"citations": 4}},
+        }
+        data = MODULE.build_citation_data(fetched, self.weekly_cache(), "2026-11-24")
+        self.assertEqual(MODULE.detail_refresh_queue(data, "2026-11-24"), [])
+
+        fetched["papers"]["a"]["citations"] = 1
+        data = MODULE.build_citation_data(fetched, data, "2026-11-25")
+        self.assertEqual(data["papers"]["a"]["history_total"], 0)
+        self.assertEqual(MODULE.detail_refresh_queue(data, "2026-11-25"), [])
+        self.assertEqual(MODULE.detail_refresh_queue(data, "2026-11-30"), ["a"])
+
     def test_citation_file_is_written_atomically(self):
         citation_data = {
             "metadata": {"last_updated": "2026-10-09", "source": "serpapi"},

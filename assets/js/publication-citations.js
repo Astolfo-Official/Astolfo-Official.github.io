@@ -21,6 +21,66 @@ document.addEventListener("DOMContentLoaded", () => {
   const triggers = Array.from(page.querySelectorAll(".publication-citation-trigger"));
   const smallScreen = window.matchMedia("(max-width: 960px)");
   const hoverPointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  const createYearNavigation = (yearChart) => {
+    const controls = document.createElement("div");
+    controls.className = "publication-year-navigation";
+    controls.hidden = true;
+    const earlier = document.createElement("button");
+    const later = document.createElement("button");
+    const range = document.createElement("span");
+    range.className = "publication-year-range";
+    range.setAttribute("aria-live", "polite");
+    range.setAttribute("aria-atomic", "true");
+    [earlier, later].forEach((button, index) => {
+      button.type = "button";
+      button.textContent = index === 0 ? "Earlier" : "Later";
+      button.setAttribute("aria-label", `Show ${index === 0 ? "earlier" : "later"} citation years`);
+      button.setAttribute("aria-controls", yearChart.id);
+    });
+    controls.append(earlier, range, later);
+    yearChart.after(controls);
+
+    const yearStep = () => {
+      const items = yearChart.children;
+      return items.length > 1 ? items[1].getBoundingClientRect().left - items[0].getBoundingClientRect().left : 0;
+    };
+    const update = () => {
+      if (controls.hidden || yearChart.clientWidth === 0) return;
+      const items = Array.from(yearChart.children);
+      const first = Math.max(0, Math.min(items.length - 5, Math.round(yearChart.scrollLeft / yearStep())));
+      const firstYear = items[first].querySelector(".publication-year-label").textContent;
+      const lastYear = items[first + 4].querySelector(".publication-year-label").textContent;
+      const label = `${firstYear}–${lastYear}`;
+      if (range.textContent !== label) range.textContent = label;
+      earlier.disabled = yearChart.scrollLeft <= 1;
+      later.disabled = yearChart.scrollWidth - yearChart.clientWidth - yearChart.scrollLeft <= 1;
+    };
+    [earlier, later].forEach((button, index) => {
+      button.addEventListener("click", () => {
+        yearChart.scrollBy({ left: (index === 0 ? -1 : 1) * yearStep(), behavior: reducedMotion.matches ? "instant" : "smooth" });
+      });
+    });
+    yearChart.addEventListener("scroll", update, { passive: true });
+    new ResizeObserver(update).observe(yearChart);
+
+    const refresh = () => {
+      const count = yearChart.children.length;
+      yearChart.style.setProperty("--publication-visible-years", Math.max(1, Math.min(5, count)));
+      controls.hidden = count <= 5 || yearChart.hidden;
+      // Details are rendered while hidden; measure after their panel is shown.
+      window.requestAnimationFrame(() => {
+        yearChart.scrollLeft = yearChart.scrollWidth;
+        update();
+      });
+    };
+    refresh();
+    return { refresh };
+  };
+
+  createYearNavigation(document.getElementById("publication-citation-chart"));
+  const detailYearNavigation = createYearNavigation(chart);
   let activeButton = null;
   let pinned = false;
   let openTimer;
@@ -92,7 +152,6 @@ document.addEventListener("DOMContentLoaded", () => {
       return { year, count: Math.max(0, Number(history[year]) || 0) };
     });
     const maximum = Math.max(0, ...values.map((item) => item.count));
-    chart.style.setProperty("--publication-year-count", values.length);
     values.forEach(({ year, count }) => {
       const item = document.createElement("li");
       const bar = document.createElement("button");
@@ -155,6 +214,7 @@ document.addEventListener("DOMContentLoaded", () => {
     page.classList.add("is-citation-open");
     page.classList.toggle("is-citation-pinned", pinned);
     syncModal();
+    detailYearNavigation.refresh();
     if (pin) closeButton.focus({ preventScroll: true });
   };
 
@@ -201,7 +261,7 @@ document.addEventListener("DOMContentLoaded", () => {
       event.preventDefault();
       close(true);
     } else if (event.key === "Tab" && smallScreen.matches) {
-      const focusable = Array.from(detail.querySelectorAll("button, a[href]")).filter((element) => !element.closest("[hidden]"));
+      const focusable = Array.from(detail.querySelectorAll("button, a[href]")).filter((element) => !element.disabled && !element.closest("[hidden]"));
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
       if (event.shiftKey && document.activeElement === first) {

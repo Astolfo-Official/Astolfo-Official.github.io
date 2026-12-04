@@ -125,7 +125,46 @@ html[data-theme="dark"] .publication-citation-highlight {
 
 .publication-citation-detail .publication-year-chart {
   margin-top: 1.1rem;
-  grid-template-columns: repeat(var(--publication-year-count, 1), minmax(2.4rem, 1fr));
+}
+
+.publication-year-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  margin-top: 0.6rem;
+  color: var(--global-text-color-light);
+  font-size: 0.875rem;
+}
+
+.publication-year-navigation button {
+  min-height: 2rem;
+  padding: 0.2rem 0.4rem;
+  border: 1px solid var(--global-divider-color);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--global-text-color);
+  font: inherit;
+  cursor: pointer;
+}
+
+.publication-year-navigation button:hover:not(:disabled) {
+  border-color: var(--global-theme-color);
+  color: var(--global-theme-color);
+}
+
+.publication-year-navigation button:focus-visible {
+  outline: 2px solid var(--global-theme-color);
+  outline-offset: 2px;
+}
+
+.publication-year-navigation button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.publication-year-range {
+  white-space: nowrap;
 }
 
 .publication-detail-empty {
@@ -194,6 +233,10 @@ html[data-theme="dark"] .publication-citation-highlight {
   .publication-citation-close {
     width: 2.75rem;
     height: 2.75rem;
+  }
+
+  .publication-year-navigation button {
+    min-height: 2.75rem;
   }
 
   .publication-citation-trigger {

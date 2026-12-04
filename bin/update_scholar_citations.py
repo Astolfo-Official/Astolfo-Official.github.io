@@ -98,6 +98,16 @@ def to_int(value, default: int = 0) -> int:
         return default
 
 
+def parse_summary_citation_count(value) -> int:
+    """Only an explicit nonnegative integer can confirm a zero-citation paper."""
+    count = to_int(value, -1) if type(value) in (int, str) else -1
+    if count < 0:
+        raise CitationFetchError(
+            "Author summary returned no valid paper citation count."
+        )
+    return count
+
+
 def request_serpapi(
     params: dict, *, endpoint=SERPAPI_ENDPOINT, before_request=None
 ) -> dict:
@@ -210,7 +220,9 @@ def fetch_with_serpapi(api_key: str, scholar_user_id: str, budget=None) -> dict:
 
         title = article.get("title") or "Unknown Title"
         year = str(article.get("year") or "Unknown Year")
-        citations = to_int((article.get("cited_by") or {}).get("value"))
+        citations = parse_summary_citation_count(
+            (article.get("cited_by") or {}).get("value")
+        )
         print(f"Found: {title} ({year}) - Citations: {citations}")
         papers[publication_id] = {
             "title": title,
@@ -265,7 +277,7 @@ def fetch_with_scholarly(scholar_user_id: str) -> dict:
         bibliography = publication.get("bib") or {}
         title = bibliography.get("title") or "Unknown Title"
         year = str(bibliography.get("pub_year") or "Unknown Year")
-        citations = to_int(publication.get("num_citations"))
+        citations = parse_summary_citation_count(publication.get("num_citations"))
         print(f"Found: {title} ({year}) - Citations: {citations}")
         papers[publication_id] = {
             "title": title,
@@ -306,10 +318,18 @@ def fetch_citations(scholar_user_id: str, budget=None) -> dict:
 
 def build_citation_data(fetched: dict, existing_data: dict, today: str) -> dict:
     """Normalize provider data and preserve existing metrics if a field is absent."""
-    papers = {
-        paper_id: {**(existing_data.get("papers") or {}).get(paper_id, {}), **paper}
-        for paper_id, paper in (fetched.get("papers") or {}).items()
-    }
+    papers = {}
+    for paper_id, fetched_paper in (fetched.get("papers") or {}).items():
+        paper = {
+            **(existing_data.get("papers") or {}).get(paper_id, {}),
+            **fetched_paper,
+            "citations": parse_summary_citation_count(fetched_paper.get("citations")),
+        }
+        if paper["citations"] == 0:
+            # The fresh summary already determines the entire annual history.
+            # No detail request is needed, even if an earlier one failed.
+            paper.update(citations_by_year={}, history_total=0, history_updated=today)
+        papers[paper_id] = paper
     if not papers:
         raise CitationFetchError(
             "The citation provider returned no usable publications."
@@ -354,8 +374,16 @@ def build_citation_data(fetched: dict, existing_data: dict, today: str) -> dict:
 
 
 def detail_refresh_queue(data: dict, today: str) -> list:
-    """Refresh changed papers weekly and force a complete history check monthly."""
+    """Refresh histories weekly/monthly, excluding confirmed zero-citation papers."""
     papers = data["papers"]
+    zero_citation_papers = {
+        paper_id
+        for paper_id, paper in papers.items()
+        if paper.get("citations") == 0
+        and paper.get("history_total") == 0
+        and paper.get("citations_by_year") == {}
+        and paper.get("history_updated")
+    }
     current_date = date.fromisoformat(today)
     week_start = (current_date - timedelta(days=current_date.weekday())).isoformat()
     needs_refresh = {
@@ -377,7 +405,9 @@ def detail_refresh_queue(data: dict, today: str) -> list:
         # A missed first-of-month run is caught up on the next successful run.
         monthly["pending"] = list(dict.fromkeys([*monthly["pending"], *sorted(papers)]))
         monthly["month"] = month
-        print("Monthly check: queuing all paper histories, including unchanged totals.")
+        print(
+            "Monthly check: refreshing histories except confirmed zero-citation papers."
+        )
 
     if not weekly:
         # Fill the initial cache once, then admit new work only at weekly checks.
@@ -401,9 +431,12 @@ def detail_refresh_queue(data: dict, today: str) -> list:
     weekly["pending"] = [
         paper_id for paper_id in weekly["pending"] if paper_id in needs_refresh
     ]
-    # Monthly requests must survive unchanged totals, quota limits, and failures.
+    # Zero totals have an empty history already established by the summary.
+    # Other monthly requests survive unchanged totals, quota limits, and failures.
     monthly["pending"] = [
-        paper_id for paper_id in monthly["pending"] if paper_id in papers
+        paper_id
+        for paper_id in monthly["pending"]
+        if paper_id in papers and paper_id not in zero_citation_papers
     ]
     pending = dict.fromkeys([*monthly["pending"], *weekly["pending"]])
     # Avoid repeating successful work or retrying a failed paper on same-day reruns.

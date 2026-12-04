@@ -2,13 +2,13 @@ citations_by_year:
   '2023': 3
   '2024': 11
   '2025': 15
-  '2026': 29
+  '2026': 30
 h_index: 4
 metadata:
   detail_requests:
     count: 1
-    date: '2026-12-03'
-  last_updated: '2026-12-03'
+    date: '2026-12-04'
+  last_updated: '2026-12-04'
   monthly_details:
     month: 2026-12
     pending:
@@ -20,7 +20,7 @@ metadata:
     week_start: '2026-11-30'
 papers:
   8WzTBusAAAAJ:IjCSPb-OGe4C:
-    citations: 17
+    citations: 18
     citations_by_year:
       '2025': 6
       '2026': 11
@@ -31,7 +31,7 @@ papers:
     year: '2025'
   8WzTBusAAAAJ:LkGwnXOMwfcC:
     citations: 0
-    history_last_attempt: '2026-12-03'
+    history_last_attempt: '2026-12-04'
     title: Atomistic Emergence of Vibrational Polariton Condensation
     year: '2026'
   8WzTBusAAAAJ:YsMSGLbcyi4C:
@@ -92,4 +92,4 @@ papers:
     history_updated: '2026-12-02'
     title: "Two-dimensional IR\u2013Raman spectroscopy of vibrational polaritons: Role of dipole surfaces"
     year: '2026'
-total_citations: 58
+total_citations: 59

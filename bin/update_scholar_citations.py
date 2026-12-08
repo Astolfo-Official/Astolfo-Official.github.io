@@ -220,9 +220,9 @@ def fetch_with_serpapi(api_key: str, scholar_user_id: str, budget=None) -> dict:
 
         title = article.get("title") or "Unknown Title"
         year = str(article.get("year") or "Unknown Year")
-        citations = parse_summary_citation_count(
-            (article.get("cited_by") or {}).get("value")
-        )
+        # Validate individual counts when merging with the cache. One missing
+        # value must not discard the other articles or trigger direct scraping.
+        citations = (article.get("cited_by") or {}).get("value")
         print(f"Found: {title} ({year}) - Citations: {citations}")
         papers[publication_id] = {
             "title": title,
@@ -277,7 +277,7 @@ def fetch_with_scholarly(scholar_user_id: str) -> dict:
         bibliography = publication.get("bib") or {}
         title = bibliography.get("title") or "Unknown Title"
         year = str(bibliography.get("pub_year") or "Unknown Year")
-        citations = parse_summary_citation_count(publication.get("num_citations"))
+        citations = publication.get("num_citations")
         print(f"Found: {title} ({year}) - Citations: {citations}")
         papers[publication_id] = {
             "title": title,
@@ -319,18 +319,39 @@ def fetch_citations(scholar_user_id: str, budget=None) -> dict:
 def build_citation_data(fetched: dict, existing_data: dict, today: str) -> dict:
     """Normalize provider data and preserve existing metrics if a field is absent."""
     papers = {}
+    refreshed_papers = 0
     for paper_id, fetched_paper in (fetched.get("papers") or {}).items():
+        existing_paper = (existing_data.get("papers") or {}).get(paper_id, {})
+        try:
+            citations = parse_summary_citation_count(fetched_paper.get("citations"))
+        except CitationFetchError:
+            # Missing does not mean zero. Keep the complete previous snapshot,
+            # including its history date, while allowing other papers to update.
+            try:
+                parse_summary_citation_count(existing_paper.get("citations"))
+            except CitationFetchError:
+                print(
+                    f"Warning: No valid citation count or cache for {paper_id}; skipping this paper."
+                )
+            else:
+                papers[paper_id] = dict(existing_paper)
+                print(
+                    f"Warning: No valid citation count for {paper_id}; keeping its cached snapshot."
+                )
+            continue
+
+        refreshed_papers += 1
         paper = {
-            **(existing_data.get("papers") or {}).get(paper_id, {}),
+            **existing_paper,
             **fetched_paper,
-            "citations": parse_summary_citation_count(fetched_paper.get("citations")),
+            "citations": citations,
         }
         if paper["citations"] == 0:
             # The fresh summary already determines the entire annual history.
             # No detail request is needed, even if an earlier one failed.
             paper.update(citations_by_year={}, history_total=0, history_updated=today)
         papers[paper_id] = paper
-    if not papers:
+    if not refreshed_papers:
         raise CitationFetchError(
             "The citation provider returned no usable publications."
         )

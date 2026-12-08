@@ -79,19 +79,114 @@ class UpdateScholarCitationsTest(unittest.TestCase):
             {"value": 0.5},
         ):
             with self.subTest(cited_by=cited_by):
-                payload = {"articles": [{"citation_id": "a", "cited_by": cited_by}]}
+                payload = {
+                    "articles": [
+                        {"citation_id": "a", "cited_by": cited_by},
+                        {"citation_id": "b", "cited_by": {"value": "6"}},
+                    ]
+                }
                 with patch.object(MODULE, "request_serpapi_page", return_value=payload):
-                    with self.assertRaises(MODULE.CitationFetchError):
-                        MODULE.fetch_with_serpapi("test-key", "user")
+                    fetched = MODULE.fetch_with_serpapi("test-key", "user")
 
                 existing = self.weekly_cache()
-                fetched = {
-                    "source": "serpapi",
-                    "papers": {"a": {"citations": (cited_by or {}).get("value")}},
-                }
-                with self.assertRaises(MODULE.CitationFetchError):
-                    MODULE.build_citation_data(fetched, existing, "2026-12-03")
+                result = MODULE.build_citation_data(fetched, existing, "2026-12-03")
+                self.assertEqual(result["papers"]["a"], existing["papers"]["a"])
+                self.assertEqual(result["papers"]["b"]["citations"], 6)
+                self.assertEqual(result["total_citations"], 10)
+                self.assertEqual(result["metadata"]["last_updated"], "2026-12-03")
                 self.assertEqual(existing, self.weekly_cache())
+
+    def test_missing_count_without_cache_is_not_invented_as_zero(self):
+        fetched = {
+            "source": "serpapi",
+            "papers": {"new": {"citations": None}, "known": {"citations": 8}},
+        }
+        result = MODULE.build_citation_data(fetched, {}, "2026-12-07")
+        self.assertNotIn("new", result["papers"])
+        self.assertEqual(result["papers"]["known"]["citations"], 8)
+
+    def test_no_valid_counts_cannot_mark_cached_data_as_refreshed(self):
+        fetched = {"source": "serpapi", "papers": {"a": {"citations": None}}}
+        for existing in ({}, self.weekly_cache()):
+            with self.subTest(existing=existing):
+                with self.assertRaises(MODULE.CitationFetchError):
+                    MODULE.build_citation_data(fetched, existing, "2026-12-07")
+
+    def test_partial_summary_updates_file_and_weekly_history_without_scraping(self):
+        # Regression: the last article lacks a count, after a valid 7 -> 8 update.
+        data = self.weekly_cache("2026-11-30")
+        data["metadata"]["last_updated"] = "2026-12-05"
+        data["metadata"]["monthly_details"] = {"month": "2026-12", "pending": []}
+        data["papers"]["a"].update(
+            citations=7, history_total=7, citations_by_year={"2025": 2, "2026": 5}
+        )
+        data["papers"]["b"].update(citations=0, history_total=0, citations_by_year={})
+
+        def response(request, timeout):
+            url = urlparse(request.full_url)
+            if url.path == "/account.json":
+                payload = {"this_month_usage": 30, "total_searches_left": 220}
+            elif "view_op" in parse_qs(url.query):
+                self.assertEqual(parse_qs(url.query)["citation_id"], ["a"])
+                payload = {
+                    "citation": {
+                        "total_citations": {
+                            "cited_by": {"total": 8},
+                            "table": [
+                                {"year": 2025, "citations": 2},
+                                {"year": 2026, "citations": 6},
+                            ],
+                        }
+                    }
+                }
+            else:
+                payload = {
+                    "articles": [
+                        {"citation_id": "a", "cited_by": {"value": 8}},
+                        {"citation_id": "b", "cited_by": {}},
+                    ],
+                    "cited_by": {
+                        "table": [{"citations": {"all": 8}}, {"h_index": {"all": 1}}],
+                        "graph": [
+                            {"year": 2025, "citations": 2},
+                            {"year": 2026, "citations": 6},
+                        ],
+                    },
+                }
+            return io.BytesIO(json.dumps(payload).encode())
+
+        with tempfile.TemporaryDirectory() as directory, patch.object(
+            MODULE, "OUTPUT_FILE", str(Path(directory) / "citations.yml")
+        ), patch.dict(MODULE.os.environ, {"SERPAPI_API_KEY": "test-key"}), patch.object(
+            MODULE, "load_scholar_user_id", return_value="user"
+        ), patch.object(
+            MODULE, "urlopen", side_effect=response
+        ) as network, patch.object(
+            MODULE, "datetime", wraps=MODULE.datetime
+        ) as clock, patch.object(
+            MODULE, "fetch_with_scholarly"
+        ) as direct:
+            clock.now.return_value = clock.fromisoformat("2026-12-07").replace(
+                tzinfo=MODULE.timezone.utc
+            )
+            MODULE.write_citation_data(data)
+            MODULE.get_scholar_citations()
+            saved = MODULE.load_existing_data()
+
+        direct.assert_not_called()
+        self.assertEqual(network.call_count, 3)
+        self.assertEqual(saved["metadata"]["last_updated"], "2026-12-07")
+        self.assertEqual(saved["metadata"]["source"], "serpapi")
+        self.assertEqual(saved["total_citations"], 8)
+        self.assertEqual(saved["citations_by_year"], {"2025": 2, "2026": 6})
+        self.assertEqual(saved["papers"]["a"]["citations"], 8)
+        self.assertEqual(saved["papers"]["a"]["history_total"], 8)
+        self.assertEqual(
+            saved["papers"]["a"]["citations_by_year"], {"2025": 2, "2026": 6}
+        )
+        self.assertEqual(saved["papers"]["a"]["history_updated"], "2026-12-07")
+        self.assertEqual(saved["papers"]["b"], data["papers"]["b"])
+        self.assertEqual(saved["metadata"]["weekly_details"]["pending"], [])
 
     def test_zero_summary_clears_pending_histories_without_detail_requests(self):
         # Cover the existing failed zero-citation paper and a count corrected to zero.

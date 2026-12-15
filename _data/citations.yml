@@ -7,15 +7,15 @@ h_index: 4
 metadata:
   detail_requests:
     count: 0
-    date: '2026-12-13'
-  last_updated: '2026-12-13'
+    date: '2026-12-15'
+  last_updated: '2026-12-15'
   monthly_details:
     month: 2026-12
     pending: []
   source: serpapi
   weekly_details:
     pending: []
-    week_start: '2026-12-07'
+    week_start: '2026-12-14'
 papers:
   8WzTBusAAAAJ:IjCSPb-OGe4C:
     citations: 18

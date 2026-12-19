@@ -2,13 +2,13 @@ citations_by_year:
   '2023': 3
   '2024': 11
   '2025': 15
-  '2026': 32
+  '2026': 33
 h_index: 4
 metadata:
   detail_requests:
     count: 0
-    date: '2026-12-18'
-  last_updated: '2026-12-18'
+    date: '2026-12-19'
+  last_updated: '2026-12-19'
   monthly_details:
     month: 2026-12
     pending: []
@@ -64,7 +64,7 @@ papers:
     title: On the entanglement of chromophore and solvent orbitals
     year: '2025'
   8WzTBusAAAAJ:roLk4NBRz8UC:
-    citations: 3
+    citations: 4
     citations_by_year:
       '2026': 2
     history_last_attempt: '2026-12-02'
@@ -93,4 +93,4 @@ papers:
     history_updated: '2026-12-02'
     title: "Two-dimensional IR\u2013Raman spectroscopy of vibrational polaritons: Role of dipole surfaces"
     year: '2026'
-total_citations: 61
+total_citations: 62

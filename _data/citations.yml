@@ -6,9 +6,9 @@ citations_by_year:
 h_index: 4
 metadata:
   detail_requests:
-    count: 1
-    date: '2026-12-21'
-  last_updated: '2026-12-21'
+    count: 0
+    date: '2026-12-22'
+  last_updated: '2026-12-22'
   monthly_details:
     month: 2026-12
     pending: []

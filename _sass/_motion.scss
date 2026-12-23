@@ -13,22 +13,31 @@
 .home-field__equations {
   position: absolute;
   inset: 0;
-  width: 100%;
   height: 100%;
 }
 
 .home-field__canvas {
   display: block;
+  width: 100%;
   // Fade the light field without dimming the equations on the dark side.
   -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.5) 30%, rgba(0, 0, 0, 0.8) 57%, #000 80%);
   mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.5) 30%, rgba(0, 0, 0, 0.8) 57%, #000 80%);
+}
+
+// Leave the image uncovered and reserve two rows on either side of the introduction.
+.home-field__equations {
+  width: 50%;
+}
+
+.home-hero .home-hero__content {
+  padding-block: clamp(5.5rem, 22vw, 8.75rem);
 }
 
 .home-field__equation {
   position: absolute;
   color: #fff5fa;
   font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
-  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  font-size: min(2.75vw, 1.1rem);
   font-style: italic;
   letter-spacing: 0.025em;
   line-height: 1.4;
@@ -37,21 +46,27 @@
   will-change: transform;
   text-shadow:
     0 0 18px rgba(252, 126, 175, 0.5),
-    0 1px 6px rgba(17, 25, 29, 0.3);
+    0 1px 3px rgba(17, 25, 29, 0.85);
 
   &--coordinate {
-    top: 3%;
-    left: 5%;
+    top: 1em;
+    left: 10%;
   }
 
   &--momentum {
-    top: 3%;
-    left: 24%;
+    top: 4.25em;
+    right: 7%;
   }
 
-  &--schrodinger {
-    bottom: 4.5%;
-    left: 22%;
+  &--von-neumann {
+    bottom: 4em;
+    left: 8%;
+  }
+
+  &--lindblad {
+    bottom: 1em;
+    right: 4%;
+    font-size: min(2.35vw, 1.1rem);
   }
 }
 
@@ -64,31 +79,6 @@
   .home-field__canvas {
     -webkit-mask-image: linear-gradient(180deg, transparent 10%, rgba(0, 0, 0, 0.15) 45%, #000);
     mask-image: linear-gradient(180deg, transparent 10%, rgba(0, 0, 0, 0.15) 45%, #000);
-  }
-
-  .home-hero .home-hero__content {
-    // Reserve formula bands on narrow screens without changing the copy itself.
-    padding-top: 4rem;
-    padding-bottom: 3rem;
-  }
-
-  .home-field__equation {
-    font-size: clamp(0.6rem, 3vw, 0.9rem);
-  }
-
-  .home-field__equation--coordinate {
-    top: 12px;
-    left: 8%;
-  }
-
-  .home-field__equation--momentum {
-    top: 12px;
-    left: 34%;
-  }
-
-  .home-field__equation--schrodinger {
-    bottom: 12px;
-    left: 22%;
   }
 }
 

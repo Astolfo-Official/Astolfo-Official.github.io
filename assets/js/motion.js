@@ -102,8 +102,8 @@
     if (!context) return;
 
     const hero = field.closest(".home-hero");
-    // Each formula rides a field line and has its own measured collision box.
-    const equations = [...field.querySelectorAll(".home-field__equation")];
+    const equationArea = field.querySelector(".home-field__equations");
+    const equations = [...equationArea.querySelectorAll(".home-field__equation")];
     const equationStates = equations.map((element, index) => ({
       element,
       index,
@@ -125,6 +125,7 @@
     const pointerGain = 0.7;
     let width = 0;
     let height = 0;
+    let equationWidth = 0;
     let compact = false;
     let visible = false;
     let pageActive = true;
@@ -171,9 +172,9 @@
       const cosine = Math.abs(Math.cos(state.angle));
       state.halfWidth = (state.width * cosine + state.height * sine) / 2;
       state.halfHeight = (state.height * cosine + state.width * sine) / 2;
-      state.marginX = Math.min(width / 2, state.halfWidth + 12);
-      state.marginY = Math.min(height / 2, state.halfHeight + 12);
-      state.renderX = clamp(state.renderX, state.marginX, width - state.marginX);
+      state.marginX = Math.min(equationWidth / 2, state.halfWidth + 6);
+      state.marginY = Math.min(height / 2, state.halfHeight + 8);
+      state.renderX = clamp(state.renderX, state.marginX, equationWidth - state.marginX);
       state.renderY = clamp(state.renderY, state.marginY, height - state.marginY);
     };
 
@@ -188,8 +189,8 @@
     };
 
     const avoidEquationOverlap = (seconds) => {
-      const gap = compact ? 28 : 44;
-      const buffer = compact ? 32 : 48;
+      const gap = compact ? 6 : 10;
+      const buffer = compact ? 6 : 12;
       const ordered = [...equationStates].sort((first, second) => first.previousY - second.previousY || first.index - second.index);
       const overlapsHorizontally = (first, second) => Math.abs(second.renderX - first.renderX) < first.halfWidth + second.halfWidth + gap;
 
@@ -205,8 +206,7 @@
         });
       });
 
-      // Reserve space for every lower neighbor before resolving all three boxes.
-      // A single pairwise pass could push a formula into the third one or an edge.
+      // Reserve space below each formula so separating a pair doesn't cause another collision.
       const ceilings = ordered.map((state) => height - state.marginY);
       for (let index = ordered.length - 1; index >= 0; index--) {
         const upper = ordered[index];
@@ -229,7 +229,7 @@
       });
     };
 
-    const drawEquations = (time, seconds) => {
+    const drawEquations = (time, seconds, waveCount) => {
       if (reducedMotion.matches) {
         resetEquations();
         return;
@@ -237,16 +237,17 @@
 
       const smoothing = 1 - Math.exp(-seconds * 7);
       equationStates.forEach((state) => {
-        const lane = state.index === 2 ? (compact ? 1 : 3) : state.index;
-        const drift = Math.sin(time * 0.13 + state.phase) * width * (compact ? 0.055 : 0.11);
-        const pull = (pointer.x - 0.5) * width * pointer.strength * pointerGain * 0.36;
-        const marginX = Math.min(width / 2, state.width / 2 + 18);
-        const marginY = Math.min(height / 2, state.height / 2 + 20);
-        const x = clamp(state.x + drift + pull, marginX, width - marginX);
+        const lane = state.index % waveCount;
+        const drift = Math.sin(time * 0.13 + state.phase) * equationWidth * (compact ? 0.08 : 0.14);
+        const pull = (pointer.x - 0.5) * equationWidth * pointer.strength * pointerGain * 0.36;
+        const marginX = Math.min(equationWidth / 2, state.width / 2 + 6);
+        const x = clamp(state.x + drift + pull, marginX, equationWidth - marginX);
         const position = x / width;
-        const y = clamp(waveY(position, time, lane), marginY, height - marginY);
+        // Keep the formulas above and below the text while following the full-width waves.
+        const wave = waveY(position, time, lane);
+        const y = state.y + (wave / height - 0.5) * (compact ? 24 : 44);
         const rise = waveY(position + 0.01, time, lane) - waveY(position - 0.01, time, lane);
-        const angle = clamp(Math.atan2(rise, width * 0.02) * 0.16, -0.08, 0.08);
+        const angle = clamp(Math.atan2(rise, width * 0.02) * 0.08, -0.04, 0.04);
 
         state.previousY = state.renderY ?? y;
         if (state.renderX === null) {
@@ -309,13 +310,14 @@
         context.fill();
       }
       // Sample the same waves in the same frame so formulas follow their motion.
-      drawEquations(time, seconds);
+      drawEquations(time, seconds, waveCount);
     };
 
     const resize = () => {
       const bounds = field.getBoundingClientRect();
       width = bounds.width;
       height = bounds.height;
+      equationWidth = equationArea.clientWidth;
       compact = width < 600;
       const pixelRatio = Math.min(window.devicePixelRatio || 1, compact ? 1.25 : 1.75);
       canvas.width = Math.round(width * pixelRatio);
